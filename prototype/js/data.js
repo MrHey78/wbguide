@@ -10,7 +10,7 @@ window.APP_CONFIG = {
   /* 版本号：显示在页面最下方「色温白平衡助手 v1.x · Mr.Hey」。
      android/build.sh 每次构建会把这里回写为 AndroidManifest 的 versionName，
      保证页面显示的版本号与 APK 版本号始终一致。 */
-  version: '1.3',
+  version: '1.4',
 
   kelvinMin: 1000,
   kelvinMax: 12000,
