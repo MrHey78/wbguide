@@ -1,0 +1,33 @@
+# 本地工具链
+.toolchain/
+
+# Android 构建中间产物、APK 产物与本地签名
+android/build/
+android/dist/
+android/keystore/
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.hprof
+
+# Android Studio / Gradle 本地文件
+.gradle/
+local.properties
+.idea/
+*.iml
+
+# 临时目录（原始需求素材与本地测试文件不纳入公开仓库）
+tmp/
+
+# 工作区内部说明、历史副本与需求文本
+agent.md
+prototype/js/data - 副本.js
+prototype/js/未命名*.txt
+prototype/screenshots/
+
+# 系统与编辑器文件
+Thumbs.db
+.DS_Store
+*.log
