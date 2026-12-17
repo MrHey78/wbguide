@@ -66,7 +66,8 @@ cp "$PROTOTYPE/index.html" "$BUILD/assets/www/"
 cp -r "$PROTOTYPE/css" "$BUILD/assets/www/"
 # 只打包页面实际引用的脚本，避免把 data 副本 / 需求文本等暂存文件带进 APK。
 mkdir -p "$BUILD/assets/www/js"
-cp "$PROTOTYPE/js/data.js" "$PROTOTYPE/js/app.js" "$BUILD/assets/www/js/"
+cp "$PROTOTYPE/js/data.js" "$PROTOTYPE/js/app.js" \
+  "$PROTOTYPE/js/color-core.js" "$PROTOTYPE/js/wheel.js" "$BUILD/assets/www/js/"
 if ! grep -q "footerVersion" "$BUILD/assets/www/index.html"; then
   echo "index.html 缺少页脚版本号节点" >&2
   exit 1

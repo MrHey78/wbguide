@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F6EFE3">
-  <meta name="description" content="查询各时段与场景的环境色温、相机白平衡建议，以及人像摄影中氛围感与肤色正常同时成立的实拍方案。">
+  <meta name="description" content="色温白平衡助手：查询各时段与场景的环境色温、相机白平衡建议，并用色轮探索标准配色。">
   <title>色温白平衡助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23F16A4B'/%3E%3Cstop offset='.3' stop-color='%23F2C84B'/%3E%3Cstop offset='.55' stop-color='%235BC88C'/%3E%3Cstop offset='.76' stop-color='%235A7BED'/%3E%3Cstop offset='1' stop-color='%23C568D8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='29' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23FBF8F1'/%3E%3Ccircle cx='39' cy='38' r='5.5' fill='%23E43D30' stroke='%23FFFDF8' stroke-width='1.6'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/wheel.css">
 </head>
 <body>
   <div class="app-shell">
@@ -14,11 +16,11 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><span></span></div>
         <div class="brand-copy">
-          <h1 id="appTitle">色温白平衡助手</h1>
-          <p id="appSubtitle">各时段 · 各场景的拍摄色温指南</p>
+          <h1 id="appTitle" data-ui="appTitle"></h1>
+          <p id="appSubtitle" data-ui="appSubtitle"></p>
         </div>
       </div>
-      <span class="brand-tag" id="brandTag">WB GUIDE</span>
+      <span class="brand-tag" id="brandTag" data-ui="brandTag"></span>
     </header>
 
     <div class="tabbar" id="tabbar" role="tablist" aria-label="功能页签"></div>
@@ -27,72 +29,72 @@
       <section class="tab-panel" id="panel-color" role="tabpanel" aria-labelledby="tab-color">
         <section class="hero" id="hero" aria-label="当前色温颜色预览">
           <div class="hero-top">
-            <span>COLOR TEMPERATURE · 色温预览</span>
-            <span>1000 – 12000K</span>
+            <span data-ui="heroKicker"></span>
+            <span data-ui="heroRange"></span>
           </div>
           <div class="hero-readout">
-            <span class="hero-temp" id="heroTemp">2800</span>
+            <span class="hero-temp" id="heroTemp"></span>
             <span class="hero-k">K</span>
-            <span class="hero-name" id="heroName">暖黄光</span>
+            <span class="hero-name" id="heroName"></span>
           </div>
           <div class="hero-bottom">
             <span class="hero-dot"></span>
-            <span id="heroSub">场景环境色温 · 黄金时刻</span>
+            <span id="heroSub"></span>
           </div>
         </section>
 
         <section class="slider-section" aria-labelledby="sliderTitle">
           <div class="section-row">
-            <h2 id="sliderTitle">拖动滑块调整色温</h2>
-            <span class="section-meta" id="sliderValue">2800K</span>
+            <h2 id="sliderTitle" data-ui="sliderTitle"></h2>
+            <span class="section-meta" id="sliderValue"></span>
           </div>
           <div class="slider-wrap">
             <input type="range" id="tempSlider" min="1000" max="12000" step="50" value="2800" aria-label="色温滑块，1000 到 12000 开尔文">
             <div class="tick-row" aria-hidden="true">
-              <span class="tick tick-start">1000K <em>暖</em></span>
-              <span class="tick" style="left:27.27%">4000K</span>
-              <span class="tick" style="left:50%">6500K <em>日光</em></span>
-              <span class="tick tick-end">12000K <em>冷蓝</em></span>
+              <span class="tick tick-start"><span data-ui="tickStart"></span> <em data-ui="tickWarm"></em></span>
+              <span class="tick" style="left:27.27%" data-ui="tickLowerMid"></span>
+              <span class="tick" style="left:50%"><span data-ui="tickUpperMid"></span> <em data-ui="tickDaylight"></em></span>
+              <span class="tick tick-end"><span data-ui="tickEnd"></span> <em data-ui="tickCold"></em></span>
             </div>
           </div>
           <div class="temp-form">
             <label class="temp-field" for="tempInput">
               <input type="number" id="tempInput" min="1000" max="12000" step="50" value="2800" inputmode="numeric" aria-label="输入色温值">
             </label>
-            <span class="temp-unit">K（开尔文）</span>
-            <button class="btn-apply" id="applyBtn" type="button">应用</button>
+            <span class="temp-unit" data-ui="tempUnit"></span>
+            <button class="btn-apply" id="applyBtn" type="button" data-ui="applyLabel"></button>
           </div>
           <div class="rule-note">
             <span class="rule-icon" aria-hidden="true">i</span>
-            <p><b>反直觉的一点：</b>环境 K 值越高，光越蓝；相机白平衡设得比环境高，画面反而更暖。</p>
+            <p><b data-ui="ruleLead"></b><span data-ui="ruleText"></span></p>
           </div>
         </section>
 
         <section class="info-grid" aria-label="当前色温信息">
           <button class="info-card" id="rgbCard" type="button" data-copy="">
-            <span class="info-label">RGB</span>
-            <span class="info-value mono" id="rgbVal">rgb(255,176,96)</span>
-            <span class="copy-hint">点击复制</span>
+            <span class="info-label" data-ui="rgbLabel"></span>
+            <span class="info-value mono" id="rgbVal"></span>
+            <span class="copy-hint" data-ui="copyHint"></span>
           </button>
           <button class="info-card" id="hexCard" type="button" data-copy="">
-            <span class="info-label">HEX 色值</span>
-            <span class="info-value mono" id="hexVal">#FFB060</span>
-            <span class="copy-hint">点击复制</span>
+            <span class="info-label" data-ui="hexLabel"></span>
+            <span class="info-value mono" id="hexVal"></span>
+            <span class="copy-hint" data-ui="copyHint"></span>
           </button>
           <div class="info-card is-static">
-            <span class="info-label">色感</span>
-            <span class="info-value" id="feelVal">暖黄光</span>
+            <span class="info-label" data-ui="feelLabel"></span>
+            <span class="info-value" id="feelVal"></span>
           </div>
           <div class="info-card is-static">
-            <span class="info-label">相近光源</span>
-            <span class="info-value value-sm" id="nearVal">标准光源 A</span>
+            <span class="info-label" data-ui="nearLabel"></span>
+            <span class="info-value value-sm" id="nearVal"></span>
           </div>
         </section>
 
         <section class="preset-section" aria-labelledby="presetTitle">
           <div class="section-row">
-            <h2 id="presetTitle">光源速查</h2>
-            <span class="section-meta" id="presetMeta">点一下切换色温</span>
+            <h2 id="presetTitle" data-ui="presetTitle"></h2>
+            <span class="section-meta" id="presetMeta" data-ui="presetMeta"></span>
           </div>
           <div class="preset-wrap" id="presetWrap"></div>
         </section>
@@ -101,21 +103,21 @@
       <section class="tab-panel" id="panel-scene" role="tabpanel" aria-labelledby="tab-scene" hidden>
         <section class="scene-section" id="sceneSection" aria-labelledby="sceneTitle">
           <div class="section-row">
-            <h2 id="sceneTitle">时段 · 场景</h2>
-            <span class="section-meta" id="sceneMeta">点选看对应建议</span>
+            <h2 id="sceneTitle" data-ui="sceneTitle"></h2>
+            <span class="section-meta" id="sceneMeta" data-ui="sceneMeta"></span>
           </div>
           <div class="scene-scroll" id="sceneScroller" role="group" aria-label="拍摄时段与场景"></div>
         </section>
 
         <section class="advice" id="advicePanel" aria-labelledby="adviceTitle">
           <div class="advice-topline">
-            <span class="advice-kicker" id="adviceKicker">SHOOTING NOTES · 拍摄建议</span>
-            <button class="advice-switch" id="sceneJump" type="button">切换场景 ↑</button>
+            <span class="advice-kicker" id="adviceKicker" data-ui="adviceKicker"></span>
+            <button class="advice-switch" id="sceneJump" type="button" data-ui="switchScene"></button>
           </div>
 
           <div class="advice-head">
             <h2 class="advice-title" id="adviceTitle">
-              <span id="adviceIcon">🌅</span>
+              <span id="adviceIcon"></span>
               <span id="adviceName"></span>
             </h2>
             <p class="advice-takeaway" id="adviceTakeaway"></p>
@@ -123,7 +125,7 @@
 
           <div class="wb-strip">
             <div class="wb-main">
-              <span class="wb-label" id="wbLabel">相机白平衡设定</span>
+              <span class="wb-label" id="wbLabel" data-ui="wbLabel"></span>
               <strong class="wb-value" id="adviceWb">—</strong>
             </div>
             <span class="wb-direction" id="adviceDirection">—</span>
@@ -131,20 +133,20 @@
 
           <dl class="advice-facts">
             <div class="fact">
-              <dt id="envLabel">环境真实色温</dt>
+              <dt id="envLabel" data-ui="envLabel"></dt>
               <dd id="adviceEnv">—</dd>
             </div>
             <div class="fact">
-              <dt id="visualLabel">视觉特征</dt>
+              <dt id="visualLabel" data-ui="visualLabel"></dt>
               <dd id="adviceVisual">—</dd>
             </div>
           </dl>
 
-          <p class="advice-effect" id="adviceEffect">—</p>
+          <p class="advice-effect" id="adviceEffect"></p>
 
           <div class="plans">
-            <div class="plans-head" id="adviceStepsTitle"></div>
-            <p class="advice-formula" id="adviceFormula"></p>
+            <div class="plans-head" id="adviceStepsTitle" data-ui="stepsTitle"></div>
+            <p class="advice-formula" id="adviceFormula" data-ui="formula"></p>
             <div id="adviceStepsList"></div>
           </div>
 
@@ -158,20 +160,24 @@
       <section class="tab-panel" id="panel-atlas" role="tabpanel" aria-labelledby="tab-atlas" hidden>
         <section class="atlas-section" aria-labelledby="atlasTitle">
           <div class="section-row atlas-head">
-            <h2 id="atlasTitle">常见光源色温图鉴</h2>
-            <span class="section-meta" id="atlasCount">24 种</span>
+            <h2 id="atlasTitle" data-ui="atlasTitle"></h2>
+            <span class="section-meta" id="atlasCount"></span>
           </div>
-          <p class="atlas-hint" id="atlasHint">点选后跳到色温页查看</p>
+          <p class="atlas-hint" id="atlasHint" data-ui="atlasHint"></p>
           <div class="atlas-grid" id="atlasGrid"></div>
         </section>
       </section>
 
+      <section class="tab-panel" id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" hidden>
+        <div id="wheelPanel" class="wheel-panel"></div>
+      </section>
+
       <footer class="app-footer">
-        <p class="footer-note" id="footerNote">数据为参考值 · 实拍建议用 RAW 并做白平衡包围</p>
+        <p class="footer-note" id="footerNote" data-ui="footerNote"></p>
         <p class="footer-brand">
-          <span class="footer-name" id="footerBrand">色温白平衡助手</span>
-          <button type="button" class="footer-version" id="footerVersion">v1.3</button>
-          <span class="footer-author" id="footerAuthor">· Mr.Hey</span>
+          <span class="footer-name" id="footerBrand" data-ui="footerBrand"></span>
+          <button type="button" class="footer-version" id="footerVersion"></button>
+          <span class="footer-author" id="footerAuthor" data-ui="footerAuthor"></span>
         </p>
       </footer>
     </main>
@@ -201,6 +207,8 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="js/data.js"></script>
+  <script src="js/color-core.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/wheel.js"></script>
 </body>
 </html>

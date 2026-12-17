@@ -21,6 +21,9 @@ local.properties
 # 临时目录（原始需求素材与本地测试文件不纳入公开仓库）
 tmp/
 
+# 前端为无依赖静态页面；不纳入 Node 包目录
+node_modules/
+
 # 工作区内部说明、历史副本与需求文本
 agent.md
 prototype/js/data - 副本.js

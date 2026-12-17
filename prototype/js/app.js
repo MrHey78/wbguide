@@ -22,6 +22,8 @@
   var MAX = CONFIG.kelvinMax;
   var VERSION = String(CONFIG.version || '').trim();
   var UPDATE = CONFIG.update || {};
+  var KELVIN_NAMES = CONFIG.kelvinNames || [];
+  var MESSAGES = UI.messages || {};
   var STORE_KEY = 'wb-guide-state-v1';
 
   var $ = function (id) {
@@ -150,6 +152,20 @@
     });
   }
 
+  function uiValue(path) {
+    return String(path || '')
+      .split('.')
+      .reduce(function (value, key) {
+        return value && value[key] !== undefined ? value[key] : undefined;
+      }, UI);
+  }
+
+  function message(key, values, fallback) {
+    var template = MESSAGES[key];
+    if (template === undefined || template === null) template = fallback || '';
+    return formatTemplate(template, values || {});
+  }
+
   /* 色温 → RGB：CIE 15:2004 Colorimetry（黑体辐射 / Planckian locus）
      - 依据 CIE 15:2004：色温定义为 Planck 辐射体的温度；黑体色度用
        CIE 1931 2° 标准色度观察者（360–830 nm，5 nm 间隔）对 Planck 定律
@@ -220,16 +236,12 @@
   }
 
   function colorName(kelvin) {
-    if (kelvin < 1600) return '烛火红';
-    if (kelvin < 2200) return '暖橙光';
-    if (kelvin < 3000) return '暖黄光';
-    if (kelvin < 4000) return '暖白光';
-    if (kelvin < 5000) return '中性白光';
-    if (kelvin < 6000) return '日光白';
-    if (kelvin < 7000) return '标准白光';
-    if (kelvin < 8000) return '冷白光';
-    if (kelvin < 10000) return '冷蓝光';
-    return '深天蓝';
+    for (var i = 0; i < KELVIN_NAMES.length; i += 1) {
+      if (kelvin < KELVIN_NAMES[i].below) return KELVIN_NAMES[i].name;
+    }
+    return KELVIN_NAMES.length
+      ? KELVIN_NAMES[KELVIN_NAMES.length - 1].name
+      : '—';
   }
 
   function nearestSource(kelvin) {
@@ -263,25 +275,20 @@
   }
 
   function applyUiCopy() {
-    setText(els.appTitle, UI.appTitle);
-    setText(els.appSubtitle, UI.appSubtitle);
-    setText(els.brandTag, UI.brandTag);
-    setText(els.adviceKicker, UI.adviceKicker);
-    setText(els.sceneJump, UI.switchScene);
-    setText(els.adviceStepsTitle, UI.stepsTitle);
-    setText(els.adviceFormula, UI.formula);
-    setText(els.wbLabel, UI.wbLabel);
-    setText(els.envLabel, UI.envLabel);
-    setText(els.visualLabel, UI.visualLabel);
-    setText(els.sceneTitle, UI.sceneTitle);
-    setText(els.sceneMeta, UI.sceneMeta);
-    setText(els.presetTitle, UI.presetTitle);
-    setText(els.presetMeta, UI.presetMeta);
-    setText(els.atlasTitle, UI.atlasTitle);
-    setText(els.atlasHint, UI.atlasHint);
-    setText(els.footerNote, UI.footerNote);
-    setText(els.footerBrand, UI.footerBrand);
-    setText(els.footerAuthor, UI.footerAuthor);
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-ui]'),
+      function (node) {
+        var value = uiValue(node.getAttribute('data-ui'));
+        if (value !== undefined && value !== null) {
+          node.textContent = value;
+        }
+      }
+    );
+    if (UI.appTitle) document.title = UI.appTitle;
+    var metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription && UI.metaDescription) {
+      metaDescription.setAttribute('content', UI.metaDescription);
+    }
     if (els.updateClose && UPDATE.close) {
       els.updateClose.setAttribute('aria-label', UPDATE.close);
     }
@@ -740,6 +747,14 @@
       }
     );
 
+    try {
+      document.dispatchEvent(
+        new CustomEvent('wb:tabchange', { detail: { tabId: tab.id } })
+      );
+    } catch (error) {
+      /* 老版本 WebView 不支持 CustomEvent 时，色轮通过 ResizeObserver 重绘。 */
+    }
+
     if (!settings.keepScroll) {
       window.scrollTo(0, 0);
     }
@@ -796,7 +811,8 @@
   }
 
   function renderAtlas() {
-    els.atlasCount.textContent = SOURCES.length + ' 种';
+    els.atlasCount.textContent =
+      SOURCES.length + (UI.atlasCountSuffix || ' 种');
 
     els.atlasGrid.innerHTML = SOURCES.map(function (source) {
       var rgb = kelvinToRgb(source.temp);
@@ -865,13 +881,25 @@
 
     var diff = scene.wbRep - scene.envRep;
     if (Math.abs(diff) < 300) {
-      els.adviceDirection.textContent = '接近环境色温\n还原现场色彩';
+      els.adviceDirection.textContent = message(
+        'directionClose',
+        null,
+        '接近环境色温\n还原现场色彩'
+      );
     } else {
       var amount = Math.round(Math.abs(diff) / 100) * 100;
       els.adviceDirection.textContent =
         diff > 0
-          ? '比环境高约 ' + amount + 'K\n画面更暖'
-          : '比环境低约 ' + amount + 'K\n画面更冷';
+          ? message(
+              'directionHigh',
+              { amount: amount },
+              '比环境高约 ' + amount + 'K\n画面更暖'
+            )
+          : message(
+              'directionLow',
+              { amount: amount },
+              '比环境低约 ' + amount + 'K\n画面更冷'
+            );
     }
 
     setText(els.adviceEnv, scene.env[0] + '–' + scene.env[1] + 'K');
@@ -950,12 +978,20 @@
 
     if (settings.origin === 'scene') {
       els.heroSub.textContent = scene
-        ? '场景环境色温 · ' + scene.name
-        : '场景环境色温';
+        ? message(
+            'sceneEnvSub',
+            { scene: scene.name },
+            '场景环境色温 · ' + scene.name
+          )
+        : message('sceneEnvSubPlain', null, '场景环境色温');
     } else {
       els.heroSub.textContent = scene
-        ? '自由探索中 · 建议仍为「' + scene.name + '」'
-        : '自由探索色温';
+        ? message(
+            'exploringSub',
+            { scene: scene.name },
+            '自由探索中 · 建议仍为「' + scene.name + '」'
+          )
+        : message('exploringSubPlain', null, '自由探索色温');
     }
 
     Array.prototype.forEach.call(els.presetWrap.children, function (chip) {
@@ -1012,14 +1048,24 @@
     if (!raw || !Number.isFinite(value) || value < MIN || value > MAX) {
       els.field.classList.add('is-invalid');
       els.input.focus();
-      showToast('请输入 ' + MIN + ' – ' + MAX + ' 之间的色温');
+      showToast(
+        message(
+          'invalidTemp',
+          { min: MIN, max: MAX },
+          '请输入 ' + MIN + ' – ' + MAX + ' 之间的色温'
+        )
+      );
       return;
     }
 
     els.field.classList.remove('is-invalid');
     var kelvin = Math.round(value);
     setTemp(kelvin, {
-      toast: '已应用 ' + kelvin + 'K · ' + colorName(kelvin)
+      toast: message(
+        'appliedTemp',
+        { kelvin: kelvin, name: colorName(kelvin) },
+        '已应用 ' + kelvin + 'K · ' + colorName(kelvin)
+      )
     });
   }
 
@@ -1057,7 +1103,7 @@
     }
 
     var done = function () {
-      showToast('已复制 ' + text);
+      showToast(message('copiedValue', { value: text }, '已复制 ' + text));
     };
 
     if (navigator.clipboard && window.isSecureContext) {
@@ -1146,7 +1192,11 @@
 
       var kelvin = Number(chip.dataset.temp);
       setTemp(kelvin, {
-        toast: '已切换至 ' + kelvin + 'K · ' + chip.dataset.name
+        toast: message(
+          'switchedTemp',
+          { kelvin: kelvin, name: chip.dataset.name },
+          '已切换至 ' + kelvin + 'K · ' + chip.dataset.name
+        )
       });
     });
 
@@ -1156,7 +1206,11 @@
 
       var kelvin = Number(item.dataset.temp);
       setTemp(kelvin, {
-        toast: '已切换至 ' + kelvin + 'K · ' + item.dataset.name
+        toast: message(
+          'switchedTemp',
+          { kelvin: kelvin, name: item.dataset.name },
+          '已切换至 ' + kelvin + 'K · ' + item.dataset.name
+        )
       });
       activateTab('color', { focus: true });
     });
@@ -1219,6 +1273,10 @@
     renderPresets();
     renderAtlas();
     bindEvents();
+    window.WBGuide = {
+      showToast: showToast,
+      formatTemplate: formatTemplate
+    };
 
     var saved = loadSavedState();
     var savedScene = saved
