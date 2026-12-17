@@ -7,10 +7,10 @@
    ========================================================= */
 
 .wheel-panel {
-  --wc-current: #c43d31;
-  --wc-rgb: 196, 61, 49;
+  --wc-current: #40729c;
+  --wc-rgb: 64, 114, 156;
   --wc-on-current: #ffffff;
-  --wc-tint: #f8e3d9;
+  --wc-tint: #e8eae6;
   /* 430px 视口：当前颜色色块为原 hsl-wheel 255px 的 30%。
      推荐卡初稿 158.25px；按反馈放大约 20% 至 190px，改善色块内字号的可读性。 */
   --wc-preview-height: 76.5px;

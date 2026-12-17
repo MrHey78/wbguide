@@ -29,21 +29,46 @@ for required in "$ANDROID_JAR" "$BUILD_TOOLS/aapt2.exe" "$BUILD_TOOLS/zipalign.e
     exit 1
   fi
 done
+if ! command -v node >/dev/null 2>&1; then
+  echo "缺少构建组件: node（用于计算版本号）" >&2
+  exit 1
+fi
 
 mkdir -p "$BUILD/assets/www" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" "$DIST"
 
-# 每次构建自动追加小版本号：versionName X.Y -> X.(Y+1)，versionCode +1。
+# 版本号：默认常规更新加第二位（X.Y -> X.(Y+1)）；
+# 仅特别小的更新才用 --patch 加第三位（X.Y -> X.Y.1，X.Y.Z -> X.Y.(Z+1)）。
+MODE="minor"
+if [ "$#" -gt 1 ]; then
+  echo "用法: bash android/build.sh [--patch]" >&2
+  exit 2
+fi
+case "${1:-}" in
+  "") ;;
+  --patch) MODE="patch" ;;
+  --minor) MODE="minor" ;;
+  -h|--help)
+    echo "用法: bash android/build.sh [--patch]"
+    echo "  默认        常规更新，第二位 +1（1.5 -> 1.6；1.5.1 -> 1.6）"
+    echo "  --patch     特别小的更新，第三位 +1（1.5 -> 1.5.1；1.5.1 -> 1.5.2）"
+    echo "  versionCode 每次构建都 +1；第一位只手工修改。"
+    exit 0
+    ;;
+  *)
+    echo "未知参数：$1（可用 --patch；默认常规更新）" >&2
+    exit 2
+    ;;
+esac
+
 echo "== 0/7 追加版本号 =="
 CURRENT_CODE="$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' "$MANIFEST")"
 CURRENT_NAME="$(sed -n 's/.*android:versionName="\([0-9.]*\)".*/\1/p' "$MANIFEST")"
-if [ -z "$CURRENT_CODE" ] || ! [[ "$CURRENT_NAME" =~ ^[0-9]+\.[0-9]+$ ]]; then
+if [ -z "$CURRENT_CODE" ] || ! [[ "$CURRENT_NAME" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
   echo "无法解析版本号（versionCode=$CURRENT_CODE, versionName=$CURRENT_NAME）" >&2
   exit 1
 fi
-MAJOR="${CURRENT_NAME%%.*}"
-MINOR="${CURRENT_NAME#*.}"
 NEW_CODE=$((CURRENT_CODE + 1))
-NEW_NAME="$MAJOR.$((MINOR + 1))"
+NEW_NAME="$(node "$ANDROID_DIR/next-version.cjs" "$CURRENT_NAME" "$MODE")"
 sed -i -E "s/(android:versionCode=\")[0-9]+(\")/\1$NEW_CODE\2/; s/(android:versionName=\")[0-9.]+(\")/\1$NEW_NAME\2/" "$MANIFEST"
 APK_NAME="wb-guide-$NEW_NAME.apk"
 echo "versionCode $CURRENT_CODE → $NEW_CODE，versionName $CURRENT_NAME → $NEW_NAME"
@@ -64,10 +89,12 @@ echo "页脚版本号 → v$NEW_NAME"
 echo "== 1/7 同步前端资源 =="
 cp "$PROTOTYPE/index.html" "$BUILD/assets/www/"
 cp -r "$PROTOTYPE/css" "$BUILD/assets/www/"
+cp -r "$PROTOTYPE/assets" "$BUILD/assets/www/"
 # 只打包页面实际引用的脚本，避免把 data 副本 / 需求文本等暂存文件带进 APK。
 mkdir -p "$BUILD/assets/www/js"
 cp "$PROTOTYPE/js/data.js" "$PROTOTYPE/js/app.js" \
-  "$PROTOTYPE/js/color-core.js" "$PROTOTYPE/js/wheel.js" "$BUILD/assets/www/js/"
+  "$PROTOTYPE/js/color-core.js" "$PROTOTYPE/js/version-core.js" \
+  "$PROTOTYPE/js/wheel.js" "$BUILD/assets/www/js/"
 if ! grep -q "footerVersion" "$BUILD/assets/www/index.html"; then
   echo "index.html 缺少页脚版本号节点" >&2
   exit 1

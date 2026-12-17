@@ -44,16 +44,20 @@ test('normalization rounds, clamps and wraps hue as documented', () => {
   assert.equal(C.wrapHue(390), 30);
 });
 
-test('configured wheel default is a restrained, warm Chinese red', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(CONFIG.wheel.defaultColor)), { h: 5, s: 60, l: 48 });
-  const color = C.makeColor(5, 60, 48);
-  assert.equal(color.hex, '#C43D31');
-  assert.deepEqual(color.rgb, [196, 61, 49]);
-  assert.equal(color.hsl, 'hsl(5,60%,48%)');
+test('configured wheel default is a calm blue complementary to the warm beige interface', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(CONFIG.wheel.defaultColor)), { h: 207, s: 42, l: 43 });
+  const color = C.makeColor(207, 42, 43);
+  assert.equal(color.hex, '#40729C');
+  assert.deepEqual(color.rgb, [64, 114, 156]);
+  assert.equal(color.hsl, 'hsl(207,42%,43%)');
   assert.equal(color.ink, '#FFFFFF');
+  const warmBeige = C.rgbToHsl(246, 239, 227);
+  const hueDistance = Math.abs(color.h - warmBeige.h);
+  assert.ok(Math.abs(Math.min(hueDistance, 360 - hueDistance) - 180) <= 11);
+  assert.ok(C.contrastRatio(color.rgb, [255, 255, 255]) >= 4.5);
   const named = C.nearestNamedColor(color.rgb, NAMED_COLORS);
-  assert.equal(named.name, 'firebrick');
-  assert.equal(named.distance, 6.4);
+  assert.equal(named.name, 'steelblue');
+  assert.equal(named.distance, 6.3);
 });
 
 test('CIEDE2000 matches published Sharma reference pairs', () => {

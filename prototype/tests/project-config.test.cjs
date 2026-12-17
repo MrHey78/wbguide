@@ -41,7 +41,7 @@ test('all wheel copy and rule parameters live in data.js', () => {
 
   assert.equal(CONFIG.wheel.harmonyRules.length, 5);
   assert.equal(CONFIG.wheel.namedColors.length, 139);
-  assert.deepEqual(JSON.parse(JSON.stringify(CONFIG.wheel.defaultColor)), { h: 5, s: 60, l: 48 });
+  assert.deepEqual(JSON.parse(JSON.stringify(CONFIG.wheel.defaultColor)), { h: 207, s: 42, l: 43 });
   CONFIG.wheel.harmonyRules.forEach((rule) => {
     assert.ok(rule.id && rule.title && rule.en && rule.description);
     assert.ok(Array.isArray(rule.roles) || typeof rule.roles === 'object');
@@ -61,7 +61,7 @@ test('the merged app stays offline and references only local runtime assets', ()
   assert.ok(!read('css/wheel.css').match(/url\(\s*['"]?https?:/i));
 
   const build = read('android/build.sh', repo);
-  ['data.js', 'app.js', 'color-core.js', 'wheel.js'].forEach((name) => {
+  ['data.js', 'app.js', 'color-core.js', 'version-core.js', 'wheel.js'].forEach((name) => {
     assert.ok(build.includes(name), `build script should package ${name}`);
   });
 });
@@ -74,6 +74,7 @@ test('wbguide does not load or reference poline / node_modules in runtime source
     'js/data.js',
     'js/app.js',
     'js/color-core.js',
+    'js/version-core.js',
     'js/wheel.js'
   ];
   files.forEach((file) => {

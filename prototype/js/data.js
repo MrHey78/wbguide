@@ -10,7 +10,7 @@ window.APP_CONFIG = {
   /* 版本号：显示在页面最下方「色温白平衡助手 v1.x · Mr.Hey」。
      android/build.sh 每次构建会把这里回写为 AndroidManifest 的 versionName，
      保证页面显示的版本号与 APK 版本号始终一致。 */
-  version: '1.5',
+  version: '1.5.1',
 
   kelvinMin: 1000,
   kelvinMax: 12000,
@@ -186,8 +186,9 @@ window.APP_CONFIG = {
      - harmonyRules 是五组配色关系的唯一参数来源，wheel.js 不另写阈值；
      - 颜色换算、色差和对比度算法见 js/color-core.js。 */
   wheel: {
-    /* 默认中国红：偏暖朱红、降低饱和度，避免电子屏上的荧光感。 */
-    defaultColor: { h: 5, s: 60, l: 48 },
+    /* 默认雾蓝：与暖米色主界面（约 H 38°）互补的柔和冷色，
+       略压饱和度并用较深明度承接白字；只影响首次 / 重置，不覆盖已保存的取色。 */
+    defaultColor: { h: 207, s: 42, l: 43 },
     storageKey: 'wb-guide-wheel-v1',
     ranges: {
       h: { min: 0, max: 360, step: 1 },

@@ -18,6 +18,7 @@
   var SOURCES = CONFIG.sources || [];
   var TABS = CONFIG.tabs || [];
   var UI = CONFIG.ui || {};
+  var VERSION_CORE = window.WBGuideVersion;
   var MIN = CONFIG.kelvinMin;
   var MAX = CONFIG.kelvinMax;
   var VERSION = String(CONFIG.version || '').trim();
@@ -336,34 +337,6 @@
     });
   }
 
-  function parseVersion(value) {
-    var match = /^v?(\d+(?:\.\d+)*)/i.exec(String(value || '').trim());
-    if (!match) return null;
-    var parts = match[1].split('.').map(function (part) {
-      return Number(part);
-    });
-    if (
-      !parts.length ||
-      parts.some(function (part) {
-        return !Number.isFinite(part);
-      })
-    ) {
-      return null;
-    }
-    return { parts: parts, text: match[1] };
-  }
-
-  function compareVersions(left, right) {
-    var length = Math.max(left.parts.length, right.parts.length);
-    for (var index = 0; index < length; index += 1) {
-      var a = left.parts[index] || 0;
-      var b = right.parts[index] || 0;
-      if (a > b) return 1;
-      if (a < b) return -1;
-    }
-    return 0;
-  }
-
   function setVersionChecking(checking) {
     if (!els.footerVersion) return;
     els.footerVersion.classList.toggle('is-checking', !!checking);
@@ -576,14 +549,14 @@
       return;
     }
 
-    var latest = parseVersion(payload.tag_name || payload.name || '');
-    var current = parseVersion(VERSION);
+    var latest = VERSION_CORE.parse(payload.tag_name || payload.name || '');
+    var current = VERSION_CORE.parse(VERSION);
     if (!latest || !current) {
       showUpdateFailure(UPDATE.failedTitle, UPDATE.failedMessage);
       return;
     }
 
-    if (compareVersions(latest, current) > 0) {
+    if (VERSION_CORE.compare(latest, current) > 0) {
       var asset = findApkAsset(payload.assets);
       var downloadUrl =
         (asset && asset.browser_download_url) ||
