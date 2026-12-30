@@ -1,7 +1,11 @@
 # 本地工具链
 .toolchain/
 
-# Android 构建中间产物、APK 产物与本地签名
+# Android 构建中间产物、APK 产物、本地签名与地图 Key
+android/secrets.env
+**/secrets.env
+**/secrets.env.*
+!**/*.env.example
 android/build/
 android/dist/
 android/keystore/
@@ -26,6 +30,7 @@ node_modules/
 
 # 工作区内部说明、历史副本与需求文本
 agent.md
+.workbuddy/
 prototype/js/data - 副本.js
 prototype/js/未命名*.txt
 prototype/screenshots/
@@ -34,3 +39,22 @@ prototype/screenshots/
 Thumbs.db
 .DS_Store
 *.log
+
+# 项目备份目录
+bak/
+
+# 设计文档
+docs/
+
+# key
+key/
+
+# 本地密钥与证书（不要提交）
+.env
+.env.*
+*.env
+!*.env.example
+*.key
+*.pem
+*.p12
+*.pfx

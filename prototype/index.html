@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="assets/app-icon-192.png">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/wheel.css">
+  <link rel="stylesheet" href="css/light.css">
 </head>
 <body>
   <div class="app-shell">
@@ -172,6 +173,10 @@
         <div id="wheelPanel" class="wheel-panel"></div>
       </section>
 
+      <section class="tab-panel" id="panel-light" role="tabpanel" aria-labelledby="tab-light" hidden>
+        <div id="lightPanel" class="light-panel"></div>
+      </section>
+
       <footer class="app-footer">
         <p class="footer-note" id="footerNote" data-ui="footerNote"></p>
         <p class="footer-brand">
@@ -209,7 +214,14 @@
   <script src="js/data.js"></script>
   <script src="js/color-core.js"></script>
   <script src="js/version-core.js"></script>
+  <script src="js/tz-lookup.js"></script>
+  <script src="js/time-core.js"></script>
+  <script src="js/solar-core.js"></script>
+  <script src="js/city-lookup.js"></script>
   <script src="js/app.js"></script>
   <script src="js/wheel.js"></script>
+  <script src="js/map-config.js"></script>
+  <script src="js/light-map.js"></script>
+  <script src="js/light.js"></script>
 </body>
 </html>

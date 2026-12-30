@@ -13,7 +13,7 @@ vm.runInNewContext(fs.readFileSync(path.join(prototype, 'js', 'data.js'), 'utf8'
 const CONFIG = sandbox.window.APP_CONFIG;
 
 test('three-part versions parse, display and compare numerically', () => {
-  assert.equal(CONFIG.version, '1.5.1');
+  assert.equal(CONFIG.version, '1.6.1');
   assert.equal(V.parse('v1.5.1').text, '1.5.1');
   assert.deepEqual(Array.from(V.parse('v1.5.1').parts), [1, 5, 1]);
   assert.equal(V.parse('1.5.1-beta.2').text, '1.5.1');

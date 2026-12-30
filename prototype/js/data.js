@@ -10,7 +10,7 @@ window.APP_CONFIG = {
   /* 版本号：显示在页面最下方「色温白平衡助手 v1.x · Mr.Hey」。
      android/build.sh 每次构建会把这里回写为 AndroidManifest 的 versionName，
      保证页面显示的版本号与 APK 版本号始终一致。 */
-  version: '1.5.1',
+  version: '1.6.1',
 
   kelvinMin: 1000,
   kelvinMax: 12000,
@@ -34,7 +34,8 @@ window.APP_CONFIG = {
     { id: 'color', label: '色温', meta: 'COLOR' },
     { id: 'scene', label: '场景', meta: 'SCENE' },
     { id: 'atlas', label: '图鉴', meta: 'ATLAS' },
-    { id: 'wheel', label: '色轮', meta: 'WHEEL' }
+    { id: 'wheel', label: '色轮', meta: 'WHEEL' },
+    { id: 'light', label: '光影', meta: 'LIGHT' }
   ],
 
   ui: {
@@ -148,6 +149,126 @@ window.APP_CONFIG = {
       standardsSummary: '计算依据',
       standardsBody: 'HSL ⇄ sRGB 按 W3C CSS Color 4；sRGB 传递函数按 IEC 61966-2-1；色名取 W3C CSS named colors 中 CIEDE2000 最接近者；文字深浅按 WCAG 2.2 对比度选择。配色角度与明度步进是经典色相环设计规则，并非国标强制公式，已全部列入 data.js 的 wheel.harmonyRules。',
       wheelCanvasAria: '{label}色环，色相 {h} 度，饱和度 {s}%，明亮度 {l}%'
+    },
+
+    /* 光影（黄金 / 蓝调时段）页的全部可见文案；light.js 只负责渲染与交互。 */
+    light: {
+      panelAria: '黄金时段与蓝调时段查询',
+      statusKicker: 'LIGHT STATUS · 高度角口径',
+      statusLocalBadge: '拍摄地当地时间',
+      statusIn: '正处于 · {period}',
+      statusInCarry: '正处于 · {period}（前一日太阳日）',
+      statusInRemain: '距离结束还有 {duration}',
+      statusNext: '距{period}开始还有 {duration}',
+      statusDone: '今日四个时段已结束',
+      statusNone: '今日无符合该高度角的光影时段',
+      statusOtherDay: '当前查看 {date}，实时状态仅显示今天',
+      statusOtherDayAction: '回到今天',
+      dateYear: ' 年 ',
+      dateMonth: ' 月 ',
+      dateDay: ' 日 · 周',
+      weekdays: '日一二三四五六',
+      durationHoursMinutes: '{hours} 小时 {minutes} 分钟',
+      durationHours: '{hours} 小时',
+      durationMinutes: '{minutes} 分钟',
+      durationLessThanMinute: '不到 1 分钟',
+      locateKicker: 'LOCATION · 拍摄位置',
+      locateTitle: '拍摄位置',
+      locationCurrent: '当前位置',
+      locationCity: '附近城市 · {city}',
+      locationMap: '地图选点',
+      locationManual: '手动坐标',
+      btnLocate: '重新定位',
+      btnLocating: '定位中…',
+      btnMapSetup: '配置地图 Key',
+      mapSetupTitle: '地图选点设置',
+      mapSetupHint: '选择你常用的地图服务并填入自己申请的 Web 端 Key；Key 仅保存在本机，不上传。留空或关闭则使用手输经纬度。',
+      mapProviderLabel: '地图服务',
+      mapKeyPlaceholder: '请到所选地图开放平台自行申请 Web 端 Key',
+      mapProviderHintFallback: '请选择地图服务并填入对应的浏览器端 Key。',
+      btnEnableMap: '启用地图',
+      btnDisableMap: '关闭地图',
+      mapTip: '拖动地图或点击选点 · 按所选位置重算',
+      mapLoading: '地图加载中…',
+      mapEnabled: '地图选点已启用 · {provider}',
+      mapDisabled: '未启用地图 · 手输经纬度',
+      mapError: '地图加载失败：请检查 Key、安全密钥与域名白名单，可继续使用手输经纬度',
+      mapFallback: '未启用地图选点，可手动输入经纬度',
+      latLabel: '纬度',
+      lngLabel: '经度',
+      latPlaceholder: '例如 31.2040',
+      lngPlaceholder: '例如 121.6010',
+      btnApplyCoord: '应用坐标',
+      timeZoneLabel: '拍摄地时区',
+      timeZoneAuto: '自动 · {zone}',
+      timeZoneHintAuto: '按经纬度自动识别（边界为近似值）；可手动选择时区。',
+      timeZoneHintManual: '手动时区 · 选择“自动”恢复按经纬度识别。',
+      dateLabel: '拍摄日期（拍摄地）',
+      btnPrevDay: '前一天',
+      btnNextDay: '后一天',
+      btnToday: '今天',
+      ruleAltitudeLabel: '太阳高度角',
+      ruleClockLabel: '日出日落前后 {window}',
+      ruleAltitudeShort: '高度角',
+      ruleClockHourShort: '±{hours} 小时',
+      ruleClockMinuteShort: '±{minutes} 分钟',
+      customSummary: '自定义角度 · 蓝调 {blueStart}°～{blueEnd}° / 黄金 {blueEnd}°～{goldEnd}° · ±{window}',
+      customHint: '可自定义摄影高度角口径：设蓝调起始、蓝调与黄金分界、黄金结束三个角度及日出日落前后窗口。需满足 蓝调起始 < 分界 < 黄金结束；默认值为摄影惯例，并非国家标准。',
+      blueStartLabel: '蓝调起始角',
+      blueEndLabel: '分界角',
+      goldEndLabel: '黄金结束角',
+      clockOffsetLabel: '日出日落前后（分钟）',
+      btnApplyRules: '应用口径',
+      btnResetRules: '恢复默认',
+      periodsTitle: '四个光影时段',
+      periodsMeta: '拍摄地时间 · +1 次日 / −1 前日',
+      periodNames: {
+        'morning-blue': { name: '清晨蓝调', en: 'MORNING BLUE', sceneId: 'blue-hour' },
+        'morning-gold': { name: '清晨黄金', en: 'MORNING GOLD', sceneId: 'golden-hour' },
+        'evening-gold': { name: '傍晚黄金', en: 'EVENING GOLD', sceneId: 'golden-hour' },
+        'evening-blue': { name: '傍晚蓝调', en: 'EVENING BLUE', sceneId: 'blue-hour' }
+      },
+      periodDuration: '{minutes} 分钟',
+      periodAngle: '{from}° → {to}°',
+      clockBeforeSunrise: '日出前 {minutes} 分钟 → 日出',
+      clockAfterSunrise: '日出 → 日出后 {minutes} 分钟',
+      clockBeforeSunset: '日落前 {minutes} 分钟 → 日落',
+      clockAfterSunset: '日落 → 日落后 {minutes} 分钟',
+      periodUnavailable: '当日无此时段',
+      periodReason: {
+        'polar-day': '极昼：太阳全天未低于该高度角',
+        'polar-night': '极夜：太阳全天未升至该高度角',
+        'no-crossing': '该高度角当日未穿越（可能全天高于或低于）'
+      },
+      periodNameAria: '{name}，点击查看拍摄建议',
+      copyRowTemplate: '{label} {time}',
+      copyAria: '点击复制：{text}',
+      sunTitle: '太阳时刻 · 辅助判断',
+      sunLabels: { sunrise: '日出', noon: '太阳正午', sunset: '日落' },
+      sunPolarDay: '全天在地平线上',
+      sunPolarNight: '全天在地平线下',
+      noteSummary: '口径与计算依据',
+      noteAltitude: '本页默认口径（PhotoPills 摄影惯例）：蓝调 {blueStart}°～{blueEnd}°、黄金 {blueEnd}°～{goldEnd}°，按太阳中心几何高度角、不含折射；上升为清晨，下降为傍晚。默认的 -6°/-4°/+6° 组合来自 PhotoPills 的 Golden Hour / Blue Hour 定义，不是国家标准，也不是已核实的巧摄默认值。',
+      noteStandards: '标准参考：民用晨昏蒙影以太阳中心 -6° 为界限（从 -6° 到日出 / 日没），航海曙暮光 -12°，天文曙暮光 -18°；NOAA、全国科学技术名词审定委员会和中国气象局科普口径一致。本轮检索未找到规定「黄金时刻 / 蓝调时刻」数值的现行国标；GB/T 35231-2017 是辐射观测规范，其可照时数不等于摄影时段。',
+      noteClock: '日出日落前后 {window}口径：蓝调为日出前 / 日落后 {window}，黄金为日出后 / 日落前 {window}。属经验窗口，与真实光色可能存在偏差。',
+      noteCommon: '计算依据：NOAA Solar Calculator（Meeus），端上离线计算。日出、日落按上缘切地平线折算为太阳中心 -0.833°（约 34′ 标准折射 + 约 16′ 视半径）；太阳正午取太阳中心过当地子午线（中天）的时刻，不是高度角最高时刻，高度角峰值只用于极昼 / 极夜判断。其余角度按几何高度角，未建模逐时折射、气压 / 气温、海拔及山体 / 楼宇遮挡。NOAA 给出的理论精度：纬度绝对值不大于 72° 时一般约 1 分钟内，大于 72° 时可至 10 分钟。界面时间按拍摄地时区（自动识别或手动选择）显示；自动时区边界来自离线近似数据，+1 / −1 表示该时刻相对所选拍摄日期为次日 / 前日。自动定位城市来自随包 GeoNames cities15000，按距离与人口加权取附近城市，为离线近似，不代表法定行政区划边界，也不参与太阳计算。',
+      noteSourcesTitle: '可复核来源',
+      messages: {
+        locateSuccess: '定位成功 · {name}',
+        locateFail: '自动定位失败，可在地图上拖动选点或手动输入经纬度',
+        locateDenied: '未获得定位权限，可在地图上拖动选点或手动输入经纬度',
+        coordInvalid: '请输入合法坐标：纬度 -90～90，经度 -180～180',
+        coordApplied: '已按 {lat}，{lng} 重新计算',
+        mapKeyRequired: '请填写所选地图服务的浏览器端 Key',
+        mapEnabled: '地图选点已启用 · {provider}',
+        mapDisabled: '已关闭地图选点，改为手输经纬度',
+        rulesInvalid: '角度需在 {min}°～{max}° 且蓝调起始 < 分界 < 黄金结束；窗口 {clockMin}～{clockMax} 分钟',
+        rulesApplied: '已按自定义口径重新计算',
+        rulesReset: '已恢复默认口径 {blueStart}° / {blueEnd}° / {goldEnd}°',
+        timeZoneChanged: '拍摄地时区已切换为 {zone}',
+        copyToast: '已复制：{text}',
+        todayApplied: '已回到今天'
+      }
     }
   },
 
@@ -179,6 +300,85 @@ window.APP_CONFIG = {
     failedMessage: '无法连接 GitHub，请检查网络后重试，或直接打开发布页手动查看。',
     timeoutMessage: '连接 GitHub 超时，请检查网络后重试。',
     openReleaseAction: '打开发布页'
+  },
+
+  /* 光影时段配置：默认阈值与可调范围集中维护，计算内核见 js/solar-core.js。
+     地图 Key 源码零配置：构建注入见 js/map-config.js，用户自填存在本机。 */
+  light: {
+    storageKey: 'wb-guide-light-v1',
+    refreshMs: 30000,
+    defaultLocation: { name: '上海 · 张江', lat: 31.2040, lng: 121.6010 },
+    map: {
+      zoom: 12,
+      minZoom: 4,
+      maxZoom: 17,
+      keyStorageKey: 'wb-guide-light-map-key-v1',
+      defaultProvider: 'amap',
+      providers: [
+        {
+          id: 'amap',
+          name: '高德地图',
+          keyLabel: 'Web 端 Key',
+          keyPlaceholder: '请到高德开放平台自行申请 Web 端 Key',
+          codeLabel: '安全密钥',
+          codePlaceholder: '2021-12-02 后申请的 Key 需填安全密钥',
+          hint: '服务平台选「Web 端 (JS API)」；新 Key 须配合安全密钥，按域名白名单启用。'
+        },
+        {
+          id: 'tmap',
+          name: '腾讯地图',
+          keyLabel: 'Web 端 Key',
+          keyPlaceholder: '请到腾讯位置服务控制台自行申请 Key',
+          hint: '创建应用后直接添加 Key（JavaScript API GL），按调试 / 发布域名配置白名单。'
+        },
+        {
+          id: 'baidu',
+          name: '百度地图',
+          keyLabel: '浏览器端 AK',
+          keyPlaceholder: '请到百度地图开放平台自行申请浏览器端 AK',
+          hint: '创建应用时选「浏览器端」，开启 JavaScript API 并配置 Referer 白名单。'
+        },
+        {
+          id: 'tianditu',
+          name: '天地图',
+          keyLabel: '浏览器端 tk',
+          keyPlaceholder: '请到天地图控制台自行申请浏览器端 Key',
+          hint: '注册开发者并创建应用，选择「浏览器端」获取 tk，按域名白名单启用。'
+        }
+      ]
+    },
+    references: [
+      'NOAA GML · Solar Calculation Details',
+      'NOAA GML · Solar Calculator Glossary',
+      '中国气象局 · 极昼与白夜',
+      '全国科学技术名词审定委员会 · 民用晨昏蒙影',
+      'PhotoPills · Golden Hour',
+      'PhotoPills · Blue Hour',
+      'GB/T 35231-2017 · 地面气象观测规范 辐射',
+      'GeoNames · cities15000（CC BY 4.0，离线城市近似）'
+    ],
+    rules: {
+      altitude: {
+        sunriseAltitude: -0.833,
+        angles: { blueStart: -6, blueEnd: -4, goldEnd: 6 },
+        limits: { min: -18, max: 18, step: 0.5 },
+        thresholds: {
+          morningBlueStart: -6,
+          morningBlueEnd: -4,
+          morningGoldStart: -4,
+          morningGoldEnd: 6,
+          eveningGoldStart: 6,
+          eveningGoldEnd: -4,
+          eveningBlueStart: -4,
+          eveningBlueEnd: -6
+        }
+      },
+      clock: {
+        sunriseAltitude: -0.833,
+        offsetMinutes: 60,
+        limits: { min: 15, max: 180, step: 5 }
+      }
+    }
   },
 
   /* 色轮 / 配色配置：

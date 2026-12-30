@@ -1062,22 +1062,19 @@
     done();
   }
 
-  function copyValue(card) {
-    var text = card.dataset.copy;
+  function copyText(text, onDone) {
     if (!text) return;
+    var done = typeof onDone === 'function' ? onDone : function () {};
 
     if (window.AndroidClipboard && typeof window.AndroidClipboard.copy === 'function') {
       try {
         window.AndroidClipboard.copy(text);
+        done();
         return;
       } catch (error) {
         /* 原生剪贴板不可用时走 Web 回退 */
       }
     }
-
-    var done = function () {
-      showToast(message('copiedValue', { value: text }, '已复制 ' + text));
-    };
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(done).catch(function () {
@@ -1086,6 +1083,14 @@
     } else {
       fallbackCopy(text, done);
     }
+  }
+
+  function copyValue(card) {
+    var text = card.dataset.copy;
+    if (!text) return;
+    copyText(text, function () {
+      showToast(message('copiedValue', { value: text }, '已复制 ' + text));
+    });
   }
 
   function bindEvents() {
@@ -1248,7 +1253,15 @@
     bindEvents();
     window.WBGuide = {
       showToast: showToast,
-      formatTemplate: formatTemplate
+      formatTemplate: formatTemplate,
+      copyText: copyText,
+      selectScene: function (sceneId, applyTemp) {
+        var scene = SCENES.filter(function (item) {
+          return item.id === sceneId;
+        })[0];
+        if (scene) applyScene(scene, !!applyTemp);
+      },
+      activateTab: activateTab
     };
 
     var saved = loadSavedState();
@@ -1276,7 +1289,13 @@
       origin: kelvin === scene.envRep ? 'scene' : 'manual'
     });
 
-    var initialTab = CONFIG.defaultTab || (TABS[0] && TABS[0].id);
+    var hashTab = String(window.location.hash || '').replace(/^#/, '');
+    var hasHashTab = TABS.some(function (tab) {
+      return tab.id === hashTab;
+    });
+    var initialTab = hasHashTab
+      ? hashTab
+      : CONFIG.defaultTab || (TABS[0] && TABS[0].id);
     if (initialTab) {
       activateTab(initialTab, { keepScroll: true });
     }

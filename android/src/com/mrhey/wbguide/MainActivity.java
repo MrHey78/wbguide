@@ -1,16 +1,20 @@
 package com.mrhey.wbguide;
 
 import android.app.Activity;
+import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -30,8 +34,11 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "file:///android_asset/www/index.html";
     private static final String BACKGROUND = "#F6EFE3";
     private static final int MAX_UPDATE_BODY_BYTES = 512 * 1024;
+    private static final int LOCATION_PERMISSION_REQUEST = 41;
 
     private WebView webView;
+    private String pendingGeoOrigin;
+    private GeolocationPermissions.Callback pendingGeoCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,7 +63,7 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setGeolocationEnabled(false);
+        settings.setGeolocationEnabled(true);
 
         // 页面是暖色浅色主题，禁止系统强制深色化，避免颜色失真。
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -67,11 +74,61 @@ public class MainActivity extends Activity {
         }
 
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                    String origin, GeolocationPermissions.Callback callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                if (pendingGeoCallback != null) {
+                    pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+                }
+                pendingGeoOrigin = origin;
+                pendingGeoCallback = callback;
+                requestPermissions(
+                        new String[] {
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        },
+                        LOCATION_PERMISSION_REQUEST);
+            }
+        });
         webView.addJavascriptInterface(new ClipboardBridge(), "AndroidClipboard");
         webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdate");
         webView.loadUrl(HOME_URL);
 
         setContentView(webView);
+    }
+
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != LOCATION_PERMISSION_REQUEST) {
+            return;
+        }
+        boolean granted = hasLocationPermission();
+        if (pendingGeoCallback != null) {
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
+        if (!granted) {
+            Toast.makeText(
+                            this,
+                            "未获得定位权限，可在「光影」中手输经纬度或使用地图选点",
+                            Toast.LENGTH_SHORT)
+                    .show();
+        }
     }
 
     private class ClipboardBridge {

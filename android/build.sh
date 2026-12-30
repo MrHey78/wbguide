@@ -94,7 +94,38 @@ cp -r "$PROTOTYPE/assets" "$BUILD/assets/www/"
 mkdir -p "$BUILD/assets/www/js"
 cp "$PROTOTYPE/js/data.js" "$PROTOTYPE/js/app.js" \
   "$PROTOTYPE/js/color-core.js" "$PROTOTYPE/js/version-core.js" \
-  "$PROTOTYPE/js/wheel.js" "$BUILD/assets/www/js/"
+  "$PROTOTYPE/js/tz-lookup.js" "$PROTOTYPE/js/time-core.js" \
+  "$PROTOTYPE/js/solar-core.js" "$PROTOTYPE/js/city-lookup.js" "$PROTOTYPE/js/wheel.js" \
+  "$PROTOTYPE/js/map-config.js" "$PROTOTYPE/js/light-map.js" \
+  "$PROTOTYPE/js/light.js" "$BUILD/assets/www/js/"
+# 开源发布的默认构建不携带任何地图 Key / 安全密钥：打包源码里的占位符 map-config.js。
+# 只有本地自测时显式设置 WBGUIDE_INJECT_MAP_KEYS=1，才会读取被忽略的
+# android/secrets.env 并注入本次构建产物；该产物不得公开发布。
+SECRETS_ENV="$ANDROID_DIR/secrets.env"
+if [ "${WBGUIDE_INJECT_MAP_KEYS:-0}" = "1" ] && [ -f "$SECRETS_ENV" ]; then
+  set -a
+  . "$SECRETS_ENV"
+  set +a
+  if [ -n "${AMAP_WEB_KEY:-}${TMAP_WEB_KEY:-}${BAIDU_WEB_AK:-}${TIANDITU_WEB_TK:-}" ]; then
+    node -e '
+      const fs = require("fs");
+      const file = process.argv[1];
+      const cfg = {
+        provider: process.argv[2] || "",
+        amap: { key: process.argv[3] || "", securityJsCode: process.argv[4] || "" },
+        tmap: { key: process.argv[5] || "" },
+        baidu: { key: process.argv[6] || "" },
+        tianditu: { key: process.argv[7] || "" }
+      };
+      fs.writeFileSync(file, "window.WBLightMapConfig = " + JSON.stringify(cfg, null, 2) + ";\n", "utf8");
+    ' "$BUILD/assets/www/js/map-config.js" \
+      "${MAP_PROVIDER:-}" "${AMAP_WEB_KEY:-}" "${AMAP_SECURITY_CODE:-}" \
+      "${TMAP_WEB_KEY:-}" "${BAIDU_WEB_AK:-}" "${TIANDITU_WEB_TK:-}"
+    echo "已由 android/secrets.env 注入地图 Web 端 Key（源码保持不变）"
+  fi
+else
+  echo "未注入地图 Key（默认开源构建；仅本地自测可显式设置 WBGUIDE_INJECT_MAP_KEYS=1）"
+fi
 if ! grep -q "footerVersion" "$BUILD/assets/www/index.html"; then
   echo "index.html 缺少页脚版本号节点" >&2
   exit 1
@@ -114,7 +145,7 @@ echo "== 3/7 链接 APK（资源 + manifest） =="
 # aapt2 在 Windows 下用 -A 会把 assets 写成反斜杠路径，Android AssetManager 找不到；
 # 用 jar 追加 assets，确保 zip 内是 assets/www/... 正斜杠路径。
 (cd "$BUILD" && "$JDK/bin/jar.exe" uf "$BUILD/app-unsigned.apk" -C "$BUILD" assets)
-if ! unzip -Z1 "$BUILD/app-unsigned.apk" | grep -qx 'assets/www/index.html'; then
+if ! "$JDK/bin/jar.exe" tf "$BUILD/app-unsigned.apk" | grep -qx 'assets/www/index.html'; then
   echo "assets 路径校验失败" >&2
   exit 1
 fi
